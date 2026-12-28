@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffb6c9">
+<title>A Little Question For You ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;
+  background:linear-gradient(135deg,#ffafc5,#ffe1eb,#ffc4d6)
+}
+.card{
+  width:min(100%,440px);padding:32px 22px;text-align:center;position:relative;z-index:2;
+  background:rgba(255,255,255,.91);border:2px solid white;border-radius:28px;
+  box-shadow:0 18px 55px rgba(190,65,112,.23)
+}
+.teddy{font-size:82px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
+h1{color:#e83e72;margin:12px 0}
+p{color:#805269;line-height:1.65}
+.buttons{display:flex;justify-content:center;align-items:center;gap:18px;min-height:76px;margin-top:20px}
+button{border:0;border-radius:30px;padding:14px 28px;font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#yes{background:#f04480;color:white;box-shadow:0 6px 16px #f0448055}
+#no{background:#f0edf0;color:#555;transition:transform .18s}
+#message{display:none;animation:pop .55s ease}
+@keyframes pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+.chocs{font-size:43px;line-height:1.5}
+#status{font-size:12px;color:#987d8b;min-height:18px;margin-top:15px}
+.heart{position:fixed;top:-35px;z-index:3;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.footer{font-size:11px;color:#b18a9b;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="teddy" id="teddy">🧸💗</div>
+  <h1 id="title">Hey My Love! 💕</h1>
+  <p id="question">I have a little question for you... 🥺<br><strong>Will you be mine forever?</strong><br>You make my world more beautiful! 🌸</p>
+
+  <div class="buttons" id="buttons">
+    <button id="yes" type="button">YES ❤️</button>
+    <button id="no" type="button">NO 🙈</button>
+  </div>
+
+  <div id="message">
+    <div class="chocs" id="giftEmoji">🍫 🍬 🍫<br>🍬 💝 🍬<br>🍫 🍫 🍫</div>
+    <h1 id="resultTitle">YAYYYYY! 😍❤️</h1>
+    <p id="resultText">I LOVE YOU SO MUCH! 💗<br>A whole bunch of chocolates just for you! 🍫🎀<br>Sending unlimited hugs! 😘</p>
+  </div>
+  <div id="status" aria-live="polite"></div>
+  <div class="footer">Made with lots of love ❤️</div>
+</main>
+
+<script>
+/*
+  Google Sheets connection:
+  This is your deployed Google Apps Script Web App URL.
+  The script should accept doPost(e), parse e.postData.contents,
+  and append the answer and timestamp to your spreadsheet.
+*/
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxk-xpaJuQsotVtvmLYfhMNjHc1q4qY4z6cF5gXPF_p1JNwvJ3UKsEwI0OVP3w8uNqP/exec";
+
+let answered = false;
+const yesButton = document.getElementById("yes");
+const noButton = document.getElementById("no");
+const statusText = document.getElementById("status");
+
+async function saveResponse(answer) {
+  if (answered) return;
+  answered = true;
+  yesButton.disabled = true;
+  noButton.disabled = true;
+  statusText.textContent = "Saving your answer... 💗";
+
+  // Apps Script web apps can be called with a simple text/plain POST.
+  // no-cors means the browser cannot read the response; verify the row in Sheets.
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({answer})
+    });
+
+    showAnswer(answer);
+    statusText.textContent = "Thank you for your answer! 💌";
+  } catch (error) {
+    answered = false;
+    yesButton.disabled = false;
+    noButton.disabled = false;
+    statusText.textContent = "Could not send. Please check your internet and try again.";
+  }
+}
+
+function showAnswer(answer) {
+  document.getElementById("buttons").style.display = "none";
+  document.getElementById("question").style.display = "none";
+  document.getElementById("teddy").style.display = "none";
+  document.getElementById("message").style.display = "block";
+
+  if (answer === "YES") {
+    document.getElementById("resultTitle").textContent = "YAYYYYY! 😍❤️";
+    document.getElementById("resultText").innerHTML =
+      "I LOVE YOU SO MUCH! 💗<br>A whole bunch of chocolates just for you! 🍫🎀<br>Sending unlimited hugs! 😘";
+    celebrate();
+  } else {
+    document.getElementById("giftEmoji").innerHTML = "🧸😭";
+    document.getElementById("resultTitle").textContent = "Awww, my teddy is crying! 🥺";
+    document.getElementById("resultText").innerHTML =
+      "That's okay. Thank you for being honest. 💗<br>You are still special.";
+  }
+}
+
+function celebrate() {
+  const symbols = ["❤️","💗","💖","💕","🍫","✨"];
+  for (let i = 0; i < 48; i++) {
+    const item = document.createElement("span");
+    item.className = "heart";
+    item.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    item.style.left = Math.random() * 100 + "vw";
+    item.style.fontSize = (18 + Math.random() * 20) + "px";
+    item.style.animationDuration = (2.5 + Math.random() * 3.5) + "s";
+    item.style.animationDelay = (Math.random() * .8) + "s";
+    document.body.appendChild(item);
+    setTimeout(() => item.remove(), 7000);
+  }
+}
+
+yesButton.addEventListener("click", () => saveResponse("YES"));
+noButton.addEventListener("click", () => saveResponse("NO"));
+
+// The NO button playfully moves away when approached, but remains clickable.
+noButton.addEventListener("pointerenter", () => {
+  if (answered || window.matchMedia("(hover: none)").matches) return;
+  const dx = Math.round(Math.random() * 90 - 45);
+  const dy = Math.round(Math.random() * 45 - 22);
+  noButton.style.transform = `translate(${dx}px, ${dy}px)`;
+});
+noButton.addEventListener("click", () => {
+  document.getElementById("teddy").textContent = "🧸😭";
+});
+</script>
+</body>
+</html>
